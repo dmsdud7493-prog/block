@@ -67,3 +67,10 @@
 - separation2: `resultView: { kind: "table" }` — 그래프 단계 없음. 두 번 넘게 실행하면 회차별 비교 표(`RunCompare`, `lib/report/compare.ts`)와 보고서 자료 추가. `filter_split` 예측은 실행 전에(beforeRun).
 - solubility: 그래프가 마지막 실행이 아니라 온도를 가장 여러 가지로 잰 실행을 그림(`bestSolubilityPoints`). 보고서 미션 ③ 자료에 물의 온도–녹은 양 그래프(data.axis).
 - density 보고서: 미션마다 실행을 따로 찾아 활동 1·2·3(`missionRunList`). 다시 들어온 뒤에도 장면 미션 실행의 프레임을 남김(`hydrate.keepFrames`).
+
+### 2026-12-15 반 데이터 CSV 내려받기 (백업·연구 분석용)
+- 반 관리 화면 맨 아래 쪽에 `💾 반 데이터 내려받기` 패널(`ExportPanel`): 학생·세션 요약, 계산값 입력, 실행 기록, 예측, AI 튜터 대화(응답자 claude/local·실패 이유 포함), 보고서·채점, 활동 로그 중 골라 받기. 표 하나면 CSV, 여럿이면 ZIP(한글 이름·UTF-8 BOM). `연구용 번호로 바꾸기`를 켜면 학번 대신 S01, S02…(학번 순서).
+- `GET /api/class/export?classId&tables&anon` — 교사·관리자만(401/403), RLS로 자기 반만(없으면 404), 분당 10회, DB는 읽기만(스키마·환경 변수 변경 없음). 순수 함수 `lib/report/{csv,zip,exportRows}.ts`, 조회 `lib/server/exportCsv.ts`(1,000행씩 끝까지, 세션 50개씩 묶음, 표당 20만 행 상한).
+- 테스트: `tests/unit/report/export.test.ts`(실제 `unzip`으로 한글 이름 확인), `tests/unit/api/classExport.test.ts`. 단위 795 통과, verify 100.
+- 미확인: 실제 교사 계정·운영 DB로 받은 파일(운영 데이터 접근은 사용자 몫). 활동 로그는 양이 많아 느릴 수 있음(maxDuration 60초).
+- 별건(미해결): 2026-12-15 수업 중 튜터가 기본 챗봇으로 바뀜 — Anthropic 콘솔에 오늘 호출 기록 없음(잔액 US$15.01), 운영 `/api/health` ai=true. 키 유효성·Vercel 로그·`chat_messages.meta` 확인 필요.
