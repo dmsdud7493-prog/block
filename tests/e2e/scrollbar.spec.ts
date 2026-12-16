@@ -1,16 +1,15 @@
-/** 태블릿에서 조립판 스크롤 막대가 손가락으로 잡을 만큼 굵다 (2026-12-16 사용자 요청) — 데스크톱은 Blockly 기본 */
+/** 조립판 스크롤 막대(Blockly 기본 굵기 — 40px로 굵혔다가 폰에서 블록을 가려 되돌림, 2026-12-16)와 맨위로·맨아래로 버튼 */
 import { expect, test } from "@playwright/test";
 import { item, qty, workspace } from "./workspace";
 
 const D = "density";
 
-test("조립판 세로 스크롤 막대 굵기: 태블릿 40px, 데스크톱 기본", async ({ page }, info) => {
+test("조립판 세로 스크롤 막대 굵기는 Blockly 기본(25px 이하), 손잡이는 진한 색", async ({ page }) => {
   await page.goto("/demo/density");
   const bar = page.locator(".blocklyMainWorkspaceScrollbar.blocklyScrollbarVertical").first();
   await expect(bar).toBeAttached();
   const width = Number(await bar.getAttribute("width"));
-  if (info.project.name === "galaxy-tab") expect(width).toBe(40);
-  else expect(width).toBeLessThanOrEqual(25);
+  expect(width).toBeLessThanOrEqual(25);
   const fill = await page.locator(".blocklyMainWorkspaceScrollbar .blocklyScrollbarHandle").first().evaluate((el) => getComputedStyle(el).fill);
   expect(fill).toBe("rgb(100, 116, 139)");
 });
