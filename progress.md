@@ -92,3 +92,6 @@
 - 시안만(미적용): 확대·축소 버튼 위에 맨위로·맨아래로 버튼. 가로 막대도 40px라 맨 아래 블록 위에 반투명하게 겹침(Blockly는 가로·세로 굵기가 같음).
 - 같은 날(2): 맨위로·맨아래로 버튼(scrollButtons.ts, 48px = 확대·축소 32px의 1.5배) — Blockly IPositionable(weight 3)로 휴지통·확대·축소 위에 쌓임(숨긴 원래 크기 버튼 자리 40px만큼 내려 + 바로 위). 누르면 블록 묶음 맨 위/맨 아래가 보이게(scrollBoundsIntoView), 키보드 Enter/Space. pinHead scrollRange에 스크롤 막대 두께를 더해 맨 아래 블록이 가로 막대 밑에 숨지 않게. e2e scrollbar.spec 2개.
 - 같은 날(3): 사용자 요청 — 폰에서 40px 막대가 블록을 가려 스크롤 막대 굵기를 Blockly 기본(터치 25px)으로 되돌림. 진한 손잡이 색·맨위로·맨아래로 버튼·막대 두께만큼 더 굴리기(pinHead)는 유지.
+
+### 2026-12-17 밀도 영점조정 허점
+- 액체를 붓고 나서 영점조정하면 질량 0.0 g → 밀도 0 입력이 자기 측정값과 맞아 정답 처리되던 허점. 영점조정 때 용기에 있던 액체를 scale.with에 기록하고, 그 액체 질량을 재면 mass_tared_with_liquid 오류("빈 눈금실린더를 먼저 … 영점조정을 한 다음 붓기"). 숫자 대신 순서로 판단해 dryRun과 진단 일치(규칙 7). 튜터 안내 1줄. tests/unit/engine/density-tare.test.ts(6).

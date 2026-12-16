@@ -16,7 +16,8 @@ export interface DensityState {
   cyl: { liquid: string | null; volume: number; solids: string[] };
   /** 비커 — 물·식용유를 함께 담고 철조각도 넣을 수 있다. layers는 밀도 순서(아래→위)로 자리 잡은 물질 */
   bkr: { liquids: Record<string, number>; solids: string[]; layers: string[] };
-  scale: { item: ContainerId | null; tare: number };
+  /** with: 영점조정할 때 용기에 이미 들어 있던 액체 — 그 액체의 질량은 0으로 읽혀 잴 수 없다 (2026-12-16) */
+  scale: { item: ContainerId | null; tare: number; with: string[] };
   scaleSolid: string | null;
   lastInsert: { name: string; before: number; after: number } | null;
   measured: { mass: Measured | null; volume: Measured | null };
@@ -38,7 +39,7 @@ export function initialDensityState(): DensityState {
   return {
     cyl: { liquid: null, volume: 0, solids: [] },
     bkr: { liquids: {}, solids: [], layers: [] },
-    scale: { item: null, tare: 0 },
+    scale: { item: null, tare: 0, with: [] },
     scaleSolid: null,
     lastInsert: null,
     measured: { mass: null, volume: null },
@@ -156,7 +157,8 @@ function zeroScale(s: DensityState, step: Step, ctx: ReduceContext): Out {
   if (scale !== "scale") return fail(s, "tare_not_scale", `두 번째 칸에는 전자저울을 넣어야 해요. (지금은 ${L(scale)})`);
   const tare = round1(totalMass(s, item, ctx));
   const shown = { ...s.shown, scale: true, ...(item === "cylinder" ? { cyl: true } : { bkr: true }) };
-  const state = { ...s, scale: { item, tare }, scaleSolid: null, shown };
+  const inside = item === "cylinder" ? (s.cyl.liquid && s.cyl.volume > 0 ? [s.cyl.liquid] : []) : Object.keys(s.bkr.liquids).filter((k) => bkrVol(s, k) > 0);
+  const state = { ...s, scale: { item, tare, with: inside }, scaleSolid: null, shown };
   return { state, event: { type: "zero", item, note: fixJosa(`${L(item)}을(를) 전자저울에 올리고 영점을 맞췄어요. 저울이 0.0 g을 가리켜요.`) } };
 }
 
@@ -225,6 +227,10 @@ function liquidMassProblem(s: DensityState, t: string): Out | null {
   }
   if (item === "cylinder" && s.cyl.solids.length > 0) {
     return fail(s, "mass_with_solid", "눈금실린더에 고체가 들어 있어서 액체만의 질량을 잴 수 없어요.");
+  }
+  if (s.scale.with.includes(t)) {
+    // 붓고 나서 영점조정하면 액체 무게까지 0으로 맞춰져 질량이 0.0 g으로 나온다 — 0을 밀도로 내도 맞게 채점되던 허점 (2026-12-16 사용자 요청)
+    return fail(s, "mass_tared_with_liquid", `영점조정을 할 때 ${L(item)}에 이미 ${L(t)}이(가) 들어 있어서, 저울이 ${L(t)}의 무게까지 0으로 맞췄어요. 빈 ${L(item)}을(를) 먼저 저울에 올려 영점조정을 한 다음 ${L(t)}을(를) 부어 보세요.`);
   }
   return null;
 }
