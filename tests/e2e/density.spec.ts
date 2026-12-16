@@ -160,7 +160,7 @@ test("실행 오류: 영점조정 없이 질량 측정 → 그 블록에서 멈�
     { action: "a4", inputs: [item(D, "water")], id: "bad" },
   ]));
   await page.getByRole("button", { name: /실험 실행하기/ }).click();
-  await predict(page, "식용유가 위로 간다");
+  await predict(page, "물의 밀도가 더 크다");
   await expect(page.getByRole("alert").filter({ hasText: "전자저울 위에 용기가 없어요" })).toBeVisible({ timeout: 20_000 });
   await expect(page.locator("g.lab-block-error")).toHaveCount(1);
 });

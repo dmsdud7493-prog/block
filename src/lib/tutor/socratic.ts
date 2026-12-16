@@ -10,7 +10,7 @@ export interface LabTalk { easy: string; choice: string; concept: string; joke: 
 export const LAB_TALK: Record<string, LabTalk> = {
   density: {
     easy: "질량은 전자저울로 재잖아. 그럼 부피는 어떤 도구로 잴까?",
-    choice: "물과 식용유를 한 컵에 부으면 어느 쪽이 위로 갈 것 같아? 둘 중 하나만 골라 봐!",
+    choice: "물과 식용유 중에 밀도가 더 클 것 같은 건 뭐야? 둘 중 하나만 골라 봐!",
     concept: "밀도는 '얼마나 빽빽한가'야. 질량을 부피로 나눠서 구해. 그러면 이 실험에서 꼭 재야 하는 값 두 가지는 뭘까?",
     joke: ["'몰라'는 과학자들이 제일 좋아하는 말이야. 그래서 실험을 하는 거거든! 😄", "앗, 혹시 철조각이 키보드 위에 떨어졌어? 😄", "그 글자들 밀도는 아마 0일 거야. 내용이 하나도 없거든 😄"],
   },

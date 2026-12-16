@@ -55,7 +55,7 @@ test("밀도: 물과 식용유만 다루는 설계에서는 물·식용유 예�
   await page.waitForTimeout(500); // 블록 변경이 화면 상태에 반영될 때까지(200ms 디바운스)
   await page.getByRole("button", { name: /실험 실행하기/ }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText("물과 식용유를 한 그릇에 담으면 어느 쪽이 위로 갈까요?")).toBeVisible();
+  await expect(dialog.getByText("물과 식용유 중 어느 쪽의 밀도가 더 클까요?")).toBeVisible();
   await expect(dialog.getByText(/철조각/)).toHaveCount(0);
 });
 
@@ -73,7 +73,7 @@ test("밀도: 물·식용유 밀도를 맞게 계산하면 그래프 대신 한 
   await page.waitForTimeout(500); // 블록 변경이 화면 상태에 반영될 때까지(200ms 디바운스)
   await page.getByRole("button", { name: /실험 실행하기/ }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("식용유가 위로 간다").check();
+  await dialog.getByLabel("물의 밀도가 더 크다").check();
   await dialog.getByLabel(/왜 그렇게 생각했나요/).fill("국 위에 기름이 뜨니까");
   await dialog.getByRole("button", { name: /이 카드로 결정/ }).click();
 
