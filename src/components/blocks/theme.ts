@@ -29,7 +29,9 @@ export const labTheme = Blockly.Theme.defineTheme("matterLab", {
     flyoutBackgroundColour: "#ffffff",
     flyoutForegroundColour: "#1f2d3d",
     flyoutOpacity: 1,
-    scrollbarColour: "#a9b6c4",
+    // 태블릿에서 잘 보이고 잡기 쉽게 진하게 (2026-12-16 사용자 요청, 예전 #a9b6c4)
+    scrollbarColour: "#64748b",
+    scrollbarOpacity: 0.85,
     insertionMarkerColour: "#2d7cff",
     insertionMarkerOpacity: 0.45,
   },

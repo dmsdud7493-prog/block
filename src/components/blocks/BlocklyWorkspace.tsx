@@ -159,6 +159,14 @@ function exposeForE2E(ws: Blockly.WorkspaceSvg) {
   };
 }
 
+/** 태블릿(손가락)에서는 스크롤 막대를 굵게 — 얇으면 잡기 어려워 긴 순서의 아래 블록을 못 본다 (2026-12-16 사용자 요청, Blockly 기본 25px) */
+export const TOUCH_SCROLLBAR = 40;
+
+function thickenScrollbarOnTouch() {
+  const coarse = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+  if (coarse) Blockly.Scrollbar.scrollbarThickness = TOUCH_SCROLLBAR;
+}
+
 function injectOptions(catalog: NonNullable<ReturnType<typeof getCatalog>>, readOnly: boolean): Blockly.BlocklyOptions {
   return {
     toolbox: readOnly ? undefined : toolbox(catalog),
@@ -221,6 +229,7 @@ export default function BlocklyWorkspace(props: BlocklyWorkspaceProps) {
     if (!host || !catalog) return undefined;
     Blockly.setLocale(Ko as unknown as Record<string, string>);
     ensureBlocks(slug);
+    thickenScrollbarOnTouch();
     const ws = Blockly.inject(host, injectOptions(catalog, Boolean(readOnly)));
     Blockly.serialization.workspaces.load(initialState ?? emptyWorkspace(catalog), ws);
     if (!usesPlanBlocks(catalog) && !readOnly) dropPlanBlocks(ws);

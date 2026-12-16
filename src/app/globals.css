@@ -92,6 +92,8 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .dot-grid { background-image: radial-gradient(#d5d5d5 1px, transparent 1px); background-size: 20px 20px; background-color: #fafafa; }
 
 /* ── Blockly: 엔트리·스크래치식 카테고리(동그라미 + 이름) ───────────────── */
+/* 조립판 스크롤 막대 트랙을 보이게(손잡이 색은 theme.ts scrollbarColour) — 태블릿에서 찾고 잡기 쉽게, 2026-12-16 사용자 요청 */
+.blocklyMainWorkspaceScrollbar .blocklyScrollbarBackground { fill: #e2e8f0; fill-opacity: 0.9; }
 .blocklyToolbox { background: #f8f9fa !important; border-right: 1px solid var(--line); padding-top: 6px; }
 .blocklyToolbox .blocklyToolboxCategory {
   height: auto; line-height: 1.2; margin: 0 0 2px 0; padding: 12px 4px !important; min-width: 78px; text-align: center; cursor: pointer;
