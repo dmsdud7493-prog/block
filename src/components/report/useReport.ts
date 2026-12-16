@@ -36,6 +36,12 @@ export function useReport(initial: ReportContent, opts: { sessionId?: string; lo
     return next;
   });
 
+  /** 내용 전체를 바꾼다(제출했던 내용으로 되돌리기) — 자동 저장이 이어서 저장한다 */
+  const replace = (next: ReportContent, ai: string[]) => {
+    setContent(next);
+    setAi(ai);
+  };
+
   const submit = async () => {
     if (!opts.sessionId) return;
     setSubmitError(null);
@@ -48,5 +54,5 @@ export function useReport(initial: ReportContent, opts: { sessionId?: string; lo
     }
   };
 
-  return { content, update, aiAssisted, setAi, saved, submit, submitError, submitted };
+  return { content, update, replace, aiAssisted, setAi, saved, submit, submitError, submitted };
 }

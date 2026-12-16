@@ -79,5 +79,6 @@ export interface SessionView {
   blockly: object | null;
   report: { content: Record<string, unknown>; aiAssisted: string[]; version: number } | null;
   chat: { role: "user" | "assistant"; content: string; hintLevel?: number; source?: string; nudge?: boolean }[];
-  submission: { rubric_scores: unknown; teacher_feedback: string | null; returned_at: string | null; submitted_at: string; late: boolean; version: number } | null;
+  /** report_snapshot: 학생 자신의 마지막 제출본 — 돌려받은 보고서를 '제출했던 내용으로 되돌리기'(2026-12-16) */
+  submission: { rubric_scores: unknown; teacher_feedback: string | null; returned_at: string | null; submitted_at: string; late: boolean; version: number; report_snapshot?: unknown } | null;
 }

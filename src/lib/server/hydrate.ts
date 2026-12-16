@@ -57,7 +57,7 @@ async function loadSessionViewInner(sessionId: string): Promise<SessionView | nu
     db.from("predictions").select("target, choice, rationale, hints_used, matched, rationale_after, sketch").eq("session_id", sessionId),
     db.from("measurements").select("key, value, unit, is_correct, error_type, attempt, runs(run_no)").eq("session_id", sessionId).order("attempt"),
     db.from("reports").select("content, ai_assisted_sections, version").eq("session_id", sessionId).maybeSingle(),
-    db.from("submissions").select("rubric_scores, teacher_feedback, returned_at, submitted_at, late, version").eq("session_id", sessionId).maybeSingle(),
+    db.from("submissions").select("rubric_scores, teacher_feedback, returned_at, submitted_at, late, version, report_snapshot").eq("session_id", sessionId).maybeSingle(),
     db.from("chat_messages").select("role, content, meta").eq("session_id", sessionId).order("id", { ascending: false }).limit(40),
   ]);
   const runRows = (runs.data ?? []) as RunRow[];

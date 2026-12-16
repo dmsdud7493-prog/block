@@ -74,3 +74,10 @@
 - 테스트: `tests/unit/report/export.test.ts`(실제 `unzip`으로 한글 이름 확인), `tests/unit/api/classExport.test.ts`. 단위 795 통과, verify 100.
 - 미확인: 실제 교사 계정·운영 DB로 받은 파일(운영 데이터 접근은 사용자 몫). 활동 로그는 양이 많아 느릴 수 있음(maxDuration 60초).
 - 별건(미해결): 2026-12-15 수업 중 튜터가 기본 챗봇으로 바뀜 — Anthropic 콘솔에 오늘 호출 기록 없음(잔액 US$15.01), 운영 `/api/health` ai=true. 키 유효성·Vercel 로그·`chat_messages.meta` 확인 필요.
+
+### 2026-12-16 용해도 뜨거운 물 블록 · 돌려받은 보고서 되돌리기 · 제출 완료 창
+- 용해도: 새 블록 `(  )에 (  )을(를) (  ) 넣는다`(a9) — 물 20 °C·뜨거운 물 약 60 °C·얼음물 약 0 °C를 시험관에 바로 붓는다. 그 온도로 녹여 기록하면 미션 ③(kno3@0/20/60) 인정. 실온 블록(a1)에 뜨거운 물을 끼우면 `water_room_only`로 새 블록 안내. tempOf/waterOf·장면 온도 표시·튜터 안내 반영. 도구 상자에서 a1 바로 아래.
+- 돌려받은(returned) 보고서: `↩ 제출했던 내용으로 되돌리기`(같은 자리 2단계 확인) — `submissions.report_snapshot`(학생 본인 제출본, 기존 RLS)을 hydrate에서 읽어 `useReport.replace`로 바꾸고 자동 저장. DB 변경 없음.
+- 제출 성공 시 `SubmitDone` 확인창: "제출 완료! … 다음 실험을 하러 가 볼까요?" → `/lab` 또는 보고서 다시 보기(Esc). 고쳐 낸 경우 문구 다름.
+- 테스트: solubilityTemp(+7), restoreSubmitted.test.tsx(6). 단위 811 통과, e2e 104 통과(desktop·galaxy-tab), verify 100.
+- 미확인: 실제 학생 계정에서 돌려받은 보고서 되돌리기(운영 데이터). 이미 지워진 채 다시 제출했다면 첫 제출본은 `previous_snapshot`(교사 화면)에만 있음.

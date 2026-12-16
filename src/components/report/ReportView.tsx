@@ -2,7 +2,7 @@
 /**
  * S-06~S-08 탐구 보고서 화면 (요구사항 11·12·14). 왼쪽: 9항목 보고서·성찰·제출 / 오른쪽: 내 기록·AI 도우미
  */
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { AnyCatalog } from "@/lib/engine/experiments/types";
 import type { LabController } from "@/components/lab/useLabController";
 import { initialReport } from "@/lib/report/transcribe";
@@ -12,6 +12,8 @@ import SubmitGate from "./SubmitGate";
 import MyRecordsPanel from "./MyRecordsPanel";
 import FeedbackBox, { type FeedbackData } from "./ReturnNoteBox";
 import { useReport } from "./useReport";
+import RestoreSubmitted, { type SubmittedCopy } from "./RestoreSubmitted";
+import SubmitDone from "./SubmitDone";
 
 export interface ReportViewProps {
   ctl: LabController;
@@ -19,6 +21,8 @@ export interface ReportViewProps {
   mode: "demo" | "session";
   sessionId?: string;
   saved: { content: Partial<ReportContent>; aiAssisted: string[] } | null;
+  /** 돌려받은 보고서일 때 마지막 제출본 — '제출했던 내용으로 되돌리기' (2026-12-16) */
+  submittedCopy?: SubmittedCopy | null;
   status: string;
   /** 선생님이 반환한 루브릭·코멘트 (세션 모드, 반환 후에만) */
   returnNote?: FeedbackData | null;
@@ -56,12 +60,15 @@ function Editor({ r, readOnly, mode, onFocusSection, resubmit }: { r: ReturnType
   );
 }
 
-export default function ReportView({ ctl, catalog, mode, sessionId, saved, status, returnNote = null, onBack, tutor, author }: ReportViewProps) {
+export default function ReportView({ ctl, catalog, mode, sessionId, saved, submittedCopy = null, status, returnNote = null, onBack, tutor, author }: ReportViewProps) {
   const locked = status === "submitted" || status === "resubmitted";
   const initial = useMemo(() => initialReport(catalog, ctl.state, saved?.content ?? null), [catalog, ctl.state, saved]);
   const r = useReport(initial, { sessionId, locked, initialAi: saved?.aiAssisted ?? [] });
   const [section, setSection] = useState<string | null>(null);
   const readOnly = locked || Boolean(r.submitted);
+  const [doneClosed, setDoneClosed] = useState(false);
+  const closeDone = useCallback(() => setDoneClosed(true), []);
+  const restore = submittedCopy && !readOnly ? () => r.replace(initialReport(catalog, ctl.state, submittedCopy.content), submittedCopy.aiAssisted) : null;
   return (
     <div className="space-y-3">
       <header className="flex flex-wrap items-center justify-between gap-2">
@@ -70,6 +77,8 @@ export default function ReportView({ ctl, catalog, mode, sessionId, saved, statu
       </header>
       <div className="print:hidden"><StatusBar locked={locked} graded={Boolean(returnNote)} submitted={r.submitted} saved={r.saved} mode={mode} /></div>
       {returnNote ? <div className="print:hidden"><FeedbackBox data={returnNote} /></div> : null}
+      {restore ? <div className="print:hidden"><RestoreSubmitted onRestore={restore} /></div> : null}
+      {r.submitted && !doneClosed ? <SubmitDone resubmit={status === "returned"} onClose={closeDone} /> : null}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] print:block">
         <Editor r={r} readOnly={readOnly} mode={mode} onFocusSection={setSection} resubmit={status === "returned"} />
         <div className="space-y-3 print:hidden"><MyRecordsPanel catalog={catalog} state={ctl.state} />{tutor(section)}</div>

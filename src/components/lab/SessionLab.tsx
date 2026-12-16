@@ -8,6 +8,7 @@ import TutorPanel from "@/components/tutor/TutorPanel";
 import ReportView from "@/components/report/ReportView";
 import { returnNoteOf } from "@/components/report/ReturnNoteBox";
 import type { ReportContent } from "@/lib/report/template";
+import { submittedCopyOf } from "@/components/report/RestoreSubmitted";
 import { getCatalog } from "@/lib/engine/experiments";
 import type { LabController } from "./useLabController";
 import HelpBubble from "./HelpBubble";
@@ -23,7 +24,8 @@ export default function SessionLab({ view, author }: { view: SessionView; author
   const atReport = ["submitted", "resubmitted", "returned"].includes(view.status);
   const tutor = (ctl: LabController, section: string | null) => <TutorPanel ctl={ctl} catalog={catalog} mode="session" sessionId={view.sessionId} initial={view.chat} hintLevelEditing={editing} reportSection={section} />;
   const saved = view.report ? { content: view.report.content as Partial<ReportContent>, aiAssisted: view.report.aiAssisted } : null;
-  const report = (ctl: LabController, back: () => void) => <ReportView ctl={ctl} catalog={catalog} author={author} mode="session" sessionId={view.sessionId} saved={saved} status={view.status} returnNote={returnNoteOf(view)} onBack={back} tutor={(section) => tutor(ctl, section)} />;
+  const submittedCopy = view.status === "returned" ? submittedCopyOf(view.submission?.report_snapshot) : null;
+  const report = (ctl: LabController, back: () => void) => <ReportView ctl={ctl} catalog={catalog} author={author} mode="session" sessionId={view.sessionId} saved={saved} submittedCopy={submittedCopy} status={view.status} returnNote={returnNoteOf(view)} onBack={back} tutor={(section) => tutor(ctl, section)} />;
   return (
     <>
     <HelpBubble sessionId={view.sessionId} active={view.status === "in_progress" || view.status === "returned"} />
