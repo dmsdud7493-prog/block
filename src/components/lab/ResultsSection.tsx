@@ -1,6 +1,6 @@
 "use client";
 /**
- * 결과 영역 — 데이터 표 → (예측 확인 후) 그래프 → 다음 미션 / 보고서로. 밀도처럼 resultView가 "layers"면 그래프 대신 한 비커 그림.
+ * 결과 영역 — 데이터 표 → (예측 확인 후) 그래프 → 다음 미션 / 보고서로. 밀도처럼 resultView가 "layers"면 그래프 없이(철조각은 두 조각 비교 그림).
  * 예상과 결과 비교는 실험실에서 따로 묻지 않고 보고서의 '탐구 결과 해석'에서 쓴다(사용자 요청 2026-11-13).
  */
 import dynamic from "next/dynamic";
@@ -60,7 +60,7 @@ function ToReport({ ctl, catalog, onNextMission }: { ctl: LabController; catalog
   );
 }
 
-/** 밀도: 그래프·예상 비교 없이 계산값 확인 → 한 비커 그림 → 보고서로 */
+/** 밀도: 그래프·예상 비교 없이 계산값 확인 → (철조각이면 두 조각 비교) → 다음 미션·보고서로 */
 function LayersView({ catalog, ctl, liquids, onNext }: { catalog: AnyCatalog; ctl: LabController; liquids: string[]; onNext: () => void }) {
   const { state } = ctl;
   const okRun = [...state.runs].reverse().find((r) => r.ok);

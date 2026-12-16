@@ -59,7 +59,7 @@ test("밀도: 물과 식용유만 다루는 설계에서는 물·식용유 예�
   await expect(dialog.getByText(/철조각/)).toHaveCount(0);
 });
 
-test("밀도: 물·식용유 밀도를 맞게 계산하면 그래프 대신 한 비커 그림(물 아래, 식용유 위)이 나온다", async ({ page }) => {
+test("밀도: 물·식용유 밀도만 구한다 — 그래프도, 한 비커 층 그림도 없다(층은 미션 ③에서, 2026-12-16)", async ({ page }) => {
   await page.goto(`/demo/${D}`);
   await page.waitForFunction(() => typeof (window as unknown as { __labLoad?: unknown }).__labLoad === "function");
   const set = (liq: string) => [
@@ -79,8 +79,7 @@ test("밀도: 물·식용유 밀도를 맞게 계산하면 그래프 대신 한 
 
   const table = page.getByRole("table").filter({ hasText: "실험 1회차 결과" });
   await expect(table).toBeVisible({ timeout: 20_000 });
-  const layer = page.getByRole("region", { name: /한 비커에 담으면/ });
-  await expect(layer.getByText(/밀도를 모두 맞게 계산하면/)).toBeVisible();
+  await expect(page.getByRole("region", { name: /한 비커에 담으면/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /그래프 그리기/ })).toHaveCount(0);
   for (const name of ["물", "식용유"]) {
     const row = table.getByRole("row").filter({ has: page.getByRole("rowheader", { name, exact: true }) });
@@ -92,7 +91,7 @@ test("밀도: 물·식용유 밀도를 맞게 계산하면 그래프 대신 한 
     await row.getByRole("button", { name: "확인" }).click();
     await expect(row.getByText("✓ 좋아요! 계산이 맞아요.")).toBeVisible();
   }
-  await expect(layer.getByRole("img", { name: "한 비커에 담으면 아래부터 물 → 식용유" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /한 비커에 담으면/ })).toHaveCount(0);
   // 미션 ①만 마쳤으니 보고서 대신 다음 미션으로 — 보고서는 미션을 모두 마친 뒤 한 장으로
   await expect(page.getByRole("button", { name: /보고서 쓰러 가기/ })).toHaveCount(0);
   await page.getByRole("button", { name: "🎯 미션 2 하러 가기" }).click();
