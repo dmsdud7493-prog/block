@@ -5,7 +5,7 @@
  * 식히면 결정이 반짝이며 생긴다. 녹은 양·남은 고체는 서버가 이벤트에 실어 보낸 값만 쓴다(ADR-P04).
  */
 import type { SimEvent } from "@/lib/engine/types";
-import { TUBES, type SolubilityState } from "@/lib/engine/experiments/solubility/model";
+import { ROOM_T, TUBES, type SolubilityState } from "@/lib/engine/experiments/solubility/model";
 import { BENCH_Y, Bench, LabDefs, LiquidDefs, VIEW_H, VIEW_W } from "./kit/defs";
 import { Beaker, Label, TestTube } from "./kit/glass";
 import { IceBath } from "./kit/heat";
@@ -104,7 +104,7 @@ function TubeView({ id, s, i, event }: { id: (typeof TUBES)[number]; s: Solubili
         <g key={shaking ? event?.note : "still"} className={shaking ? "lab-shake" : undefined}><TubeGlass t={t} level={level} info={info} solidH={solidH} /></g>
         <TubeHands id={id} ev={event} solute={t.solute} />
       </g>
-      <Label x={x + TUBE.w / 2} y={BENCH_Y + 16} text={`${name.slice(-1)} · ${t.bath === "ice_water" ? "얼음물 " : t.bath ? "뜨거운 물 " : ""}${t.temp}℃`} />
+      <Label x={x + TUBE.w / 2} y={BENCH_Y + 16} text={`${name.slice(-1)} · ${t.temp < ROOM_T ? "얼음물 " : t.temp > ROOM_T ? "뜨거운 물 " : ""}${t.temp}℃`} />
       <title>{name}</title>
     </g>
   );

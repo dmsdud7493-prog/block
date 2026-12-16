@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { solubilityCatalog } from "@/lib/engine/experiments/solubility/catalog";
 import { solubilityPhysics } from "@/lib/engine/experiments/solubility/physics";
-import { simulate, type PhysicsSource } from "@/lib/engine/simulator/run";
+import { dryRun, simulate, type PhysicsSource } from "@/lib/engine/simulator/run";
 import { NO_NOISE } from "@/lib/engine/rng";
 import { runTarget } from "@/lib/engine/predictionScope";
 import { missionProgress, missionRuns } from "@/components/lab/missions";
@@ -99,5 +99,74 @@ describe("빈 시험관을 중탕에 넣을 때 (2026-11-17 점검)", () => {
     const note = r.frames.at(-1)!.event.note;
     expect(note).toContain("약 60 °C가 될 때까지");
     expect(note).not.toContain("고체");
+  });
+});
+
+describe("( )에 ( )을(를) ( ) 넣는다 — 뜨거운 물·얼음물을 바로 붓기 (2026-12-16 사용자 요청)", () => {
+  /** 비커 없이: 시험관에 뜨거운 물/얼음물/물을 바로 붓고 → 떠서 넣기 → 가라앉을 때까지 → 기록 */
+  const direct = (id: string, liquid: string, first: number, each: number, tare = false) => [
+    S("a9", E(id), E(liquid), Q(10, "g")),
+    ...(tare ? [S("a2", E("scale"), E("weighing_paper"))] : []),
+    S("a3", E("kno3"), Q(first, "g"), E("spatula")),
+    S("a4", E("kno3"), E(id)),
+    S("a5", E("kno3"), Q(each, "g")),
+    S("a6", E("kno3")),
+  ];
+  const mission3Direct = prog("solubility", [
+    ...direct("tube_a", "ice_water", 1, 0.1, true),
+    ...direct("tube_b", "water", 2, 0.1),
+    ...direct("tube_c", "hot_water", 8, 0.2),
+  ]);
+  const codes = (p: Program) => simulate(p, solubilityCatalog, src).diagnostics.map((d) => d.code);
+
+  it("새 블록만으로 0 °C·20 °C·60 °C에서 기록하고, 녹는 양은 비커 방식과 같다", () => {
+    const r = record(mission3Direct, 3);
+    expect(r.ok).toBe(true);
+    expect(r.measurements.filter((m) => m.key.startsWith("temp.kno3")).map((m) => m.value)).toEqual([0, 20, 60]);
+    const val = (k: string) => r.measurements.find((m) => m.key === k)!.value;
+    const trials = [...new Set(r.calcRequests.map((c) => c.trial))];
+    const diss = trials.map((t) => val(`added.kno3.t${t}`) - val(`residue.kno3.t${t}`));
+    expect(diss[0]).toBeCloseTo(1.33, 2);
+    expect(diss[1]).toBeCloseTo(3.16, 2);
+    expect(diss[2]).toBeCloseTo(10.9, 2);
+  });
+
+  it("새 블록으로도 미션 ③이 완료되고, 실행 전 예측은 온도 질문이다", () => {
+    expect(runTarget(solubilityCatalog, mission3Direct)).toBe("kno3_temp");
+    const runs = [record(roomOnly("kno3", "tube_a"), 1), record(roomOnly("cuso4", "tube_b"), 2), record(mission3Direct, 3)];
+    const calc = Object.fromEntries(Object.values(solveAll(runs)).map((e) => [e.key, e]));
+    expect(missionProgress(solubilityCatalog, state(runs, calc)).done).toEqual([true, true, true]);
+  });
+
+  it("뜨거운 물을 부은 시험관은 안내 문장과 장면에 약 60 °C로 나온다", () => {
+    const r = simulate(prog("solubility", [S("a9", E("tube_c"), E("hot_water"), Q(10, "g"))]), solubilityCatalog, src);
+    expect(r.frames.at(-1)!.event.note).toBe("시험관 C에 뜨거운 물을 10 g 넣었어요. 시험관 속 물은 약 60 °C예요.");
+  });
+
+  it("실온 블록에 뜨거운 물을 끼우면 새 블록을 쓰라고 안내한다", () => {
+    const r = simulate(prog("solubility", [S("a1", E("tube_c"), E("hot_water"), Q(10, "g"))]), solubilityCatalog, src);
+    expect(r.diagnostics.map((d) => d.code)).toEqual(["water_room_only"]);
+    expect(r.diagnostics[0].message).toContain("'(  )에 (  )을(를) (  ) 넣는다' 블록");
+  });
+
+  it("새 블록 둘째 칸에 용질·도구를 넣으면 오류, 실온 블록은 예전처럼 물을 받는다", () => {
+    expect(codes(prog("solubility", [S("a9", E("tube_a"), E("kno3"), Q(10, "g"))]))).toEqual(["water_is_solute"]);
+    expect(codes(prog("solubility", [S("a9", E("tube_a"), E("spatula"), Q(10, "g"))]))).toEqual(["water_not_solvent"]);
+    expect(codes(prog("solubility", [S("a9", E("tube_a"), E("hot_water"), Q(30, "g"))]))).toEqual(["over_capacity"]);
+    expect(codes(prog("solubility", [S("a1", E("tube_a"), E("water"), Q(10, "g"))]))).toEqual([]);
+  });
+
+  it("dryRun(물성 없음)과 simulate의 진단이 같다 (규칙 7)", () => {
+    const bad = prog("solubility", [S("a1", E("tube_c"), E("ice_water"), Q(10, "g")), S("a9", E("tube_b"), E("hot_water"), Q(10, "g"))]);
+    expect(codes(bad)).toEqual(dryRun(bad, solubilityCatalog).map((d) => d.code));
+    expect(dryRun(mission3Direct, solubilityCatalog)).toEqual([]);
+  });
+
+  it("물의 온도 변인을 새 블록에서도 읽는다", () => {
+    const temp = solubilityCatalog.variableOptions.find((v) => v.id === "temperature")!;
+    expect(temp.extract!([S("a9", E("tube_c"), E("hot_water"), Q(10, "g")), S("a6", E("kno3"))])).toBe(60);
+    expect(temp.extract!([S("a9", E("tube_a"), E("ice_water"), Q(10, "g")), S("a6", E("kno3"))])).toBe(0);
+    const water = solubilityCatalog.variableOptions.find((v) => v.id === "water_amount")!;
+    expect(water.extract!([S("a9", E("tube_c"), E("hot_water"), Q(12, "g"))])).toBe(12);
   });
 });

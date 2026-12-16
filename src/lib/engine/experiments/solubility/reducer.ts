@@ -17,23 +17,46 @@ export { initialSolubilityState } from "./model";
 const mk = (key: string, label: string, value: number, unit: Measurement["unit"], subject: string, trial: number, digits?: number): Measurement =>
   ({ key, trial, label, value, unit, subject, ...(digits ? { digits } : {}) });
 
-function pourWater(s: SolubilityState, step: Step, ctx: ReduceContext): Out {
-  const tube = eq(step, 0);
-  const liq = eq(step, 1);
-  const amt = num(step, 2);
-  if (!isTube(tube)) return fail(s, "water_not_tube", `${L(tube)}에는 물을 넣지 않아요. 첫 번째 칸에는 시험관(A, B, C)을 넣어 주세요.`);
-  if (liq !== "water") {
-    return isSolute(liq)
-      ? fail(s, "water_is_solute", `${L(liq)}은(는) 물에 녹일 용질이에요. 두 번째 칸에는 용매인 물을 넣어 주세요.`)
-      : fail(s, "water_not_solvent", `${L(liq)}은(는) 시험관에 넣는 용매가 아니에요. 두 번째 칸에는 물을 넣어 주세요.`);
+/** 시험관에 붓는 물의 온도 — a1은 실온의 물만, a9는 뜨거운 물·얼음물도 바로 붓는다(2026-12-16 사용자 요청) */
+const LIQUID_T: Record<string, number> = { water: ROOM_T, ...BATHS };
+
+function liquidProblem(s: SolubilityState, liq: string | null, anyTemp: boolean): Out | null {
+  if (liq === "water" || (anyTemp && liq !== null && liq in LIQUID_T)) return null;
+  if (!anyTemp && liq !== null && liq in BATHS) {
+    return fail(s, "water_room_only", `이 블록은 실온의 물만 넣어요. ${L(liq)}을 넣으려면 '(  )에 (  )을(를) (  ) 넣는다' 블록을 써 보세요.`);
   }
+  const want = anyTemp ? "물, 뜨거운 물, 얼음물 중 하나를" : "용매인 물을";
+  return isSolute(liq)
+    ? fail(s, "water_is_solute", `${L(liq)}은(는) 물에 녹일 용질이에요. 두 번째 칸에는 ${want} 넣어 주세요.`)
+    : fail(s, "water_not_solvent", `${L(liq)}은(는) 시험관에 넣는 용매가 아니에요. 두 번째 칸에는 ${want} 넣어 주세요.`);
+}
+
+function pourProblem(s: SolubilityState, tube: string | null, liq: string | null, amt: number, anyTemp: boolean): Out | null {
+  if (!isTube(tube)) return fail(s, "water_not_tube", `${L(tube)}에는 물을 넣지 않아요. 첫 번째 칸에는 시험관(A, B, C)을 넣어 주세요.`);
+  const bad = liquidProblem(s, liq, anyTemp);
+  if (bad) return bad;
   const t = s.tubes[tube];
   if (t.water > 0) return fail(s, "tube_has_water", `${L(tube)}에는 이미 물이 ${fmtNum(t.water)} g 들어 있어요. 새 실험은 다른 시험관에서 해 보세요.`);
   if (amt > TUBE_MAX) return fail(s, "over_capacity", `시험관에는 물을 ${TUBE_MAX} g까지만 넣을 수 있어요. 양을 줄여 볼까요?`);
-  const water = round2(amt);
-  const state = { ...updateTube(s, tube, { water }), lastTube: tube, shown: { ...s.shown, [tube]: true } };
-  return { state, event: ev("pour", `${L(tube)}에 실온(${ROOM_T} °C)의 물을 ${fmtNum(water)} g 넣었어요.`, state, ctx, { tube, amount: water }) };
+  return null;
 }
+
+function pour(s: SolubilityState, step: Step, ctx: ReduceContext, anyTemp: boolean): Out {
+  const tube = eq(step, 0);
+  const liq = eq(step, 1);
+  const problem = pourProblem(s, tube, liq, num(step, 2), anyTemp);
+  if (problem || !isTube(tube) || !liq) return problem ?? fail(s, "water_not_tube", "첫 번째 칸에는 시험관(A, B, C)을 넣어 주세요.");
+  const water = round2(num(step, 2));
+  const temp = LIQUID_T[liq];
+  const state = { ...updateTube(s, tube, { water, temp }), lastTube: tube, shown: { ...s.shown, [tube]: true } };
+  const note = liq === "water"
+    ? `${L(tube)}에 실온(${ROOM_T} °C)의 물을 ${fmtNum(water)} g 넣었어요.`
+    : `${L(tube)}에 ${L(liq)}을 ${fmtNum(water)} g 넣었어요. 시험관 속 물은 약 ${temp} °C예요.`;
+  return { state, event: ev("pour", note, state, ctx, { tube, amount: water, liquid: liq, temp }) };
+}
+
+const pourWater = (s: SolubilityState, step: Step, ctx: ReduceContext): Out => pour(s, step, ctx, false);
+const pourAnyWater = (s: SolubilityState, step: Step, ctx: ReduceContext): Out => pour(s, step, ctx, true);
 
 function tare(s: SolubilityState, step: Step, ctx: ReduceContext): Out {
   const sc = eq(step, 0);
@@ -228,6 +251,7 @@ const HANDLERS: Record<string, (s: SolubilityState, step: Step, ctx: ReduceConte
   a6: recordTotal,
   a7: bath,
   a8: observe,
+  a9: pourAnyWater,
 };
 
 export function reduceSolubility(s: SolubilityState, step: Step, ctx: ReduceContext): Out {

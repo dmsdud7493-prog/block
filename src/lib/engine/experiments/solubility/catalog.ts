@@ -17,17 +17,27 @@ const qIn = (s: Step, i: number): number | null => {
 const soluteOf = (trial: Step[]): string | null =>
   trial.filter((s) => ["a3", "a4", "a5", "a6"].includes(s.action)).map((s) => eqIn(s, 0)).find((x) => x !== null) ?? null;
 
+/** 물을 붓는 블록: a1(실온의 물), a9(물·뜨거운 물·얼음물 — 2026-12-16) */
+const POURS = ["a1", "a9"];
+
 /** 한 시도에서 시험관에 넣은 물의 양 (g과 mL는 물이므로 같은 수로 본다) */
 const waterOf = (trial: Step[]): number | null => {
-  const first = trial.find((s) => s.action === "a1");
+  const first = trial.find((s) => POURS.includes(s.action));
   return first ? qIn(first, 2) : null;
 };
 
-/** 한 시도의 온도: 마지막으로 담근 비커의 온도, 비커 없이 기록만 했으면 실온 */
+/** 블록 하나가 정한 물의 온도: 비커에 담그기(a7) 또는 뜨거운 물·얼음물을 바로 붓기(a9) */
+const tempSet = (s: Step): number | null => {
+  const id = s.action === "a7" || s.action === "a9" ? eqIn(s, 1) : null;
+  if (s.action === "a9" && id === "water") return ROOM_T;
+  return id !== null && id in BATHS ? BATHS[id] : null;
+};
+
+/** 한 시도의 온도: 마지막으로 정한 물의 온도, 그런 블록 없이 기록만 했으면 실온 */
 const tempOf = (trial: Step[]): number | null => {
-  const baths = trial.filter((s) => s.action === "a7").map((s) => eqIn(s, 1)).filter((b): b is string => b !== null && b in BATHS);
-  const last = baths[baths.length - 1];
-  if (last) return BATHS[last];
+  const temps = trial.map(tempSet).filter((t): t is number => t !== null);
+  const last = temps[temps.length - 1];
+  if (last !== undefined) return last;
   return trial.some((s) => s.action === "a6") ? ROOM_T : null;
 };
 
@@ -79,6 +89,8 @@ export const solubilityCatalog: ExperimentCatalog<SolubilityState> = {
 
   actions: [
     { id: "a1", text: "(  )에 실온의 (  )을(를) (  ) 넣는다", slots: [{ accepts: "equip" }, { accepts: "equip" }, { accepts: "quant", units: ["g", "mL"] }] },
+    // 도구 상자에서 실온 블록 바로 아래 — 미션 ③: 뜨거운 물·얼음물을 시험관에 바로 붓는다 (2026-12-16 사용자 요청 — 실온 블록에 뜨거운 물을 넣으면 오류가 났음)
+    { id: "a9", text: "(  )에 (  )을(를) (  ) 넣는다", slots: [{ accepts: "equip" }, { accepts: "equip" }, { accepts: "quant", units: ["g", "mL"] }] },
     { id: "a2", text: "(  ) 위에 (  )을(를) 올리고 영점 조정을 한다", slots: [{ accepts: "equip" }, { accepts: "equip" }], guideline: ["2.2"] },
     { id: "a3", text: "(  )을(를) (  )만큼 (  )(으)로 떠서 시약포지에 올린다", slots: [{ accepts: "equip" }, { accepts: "quant", units: ["g"] }, { accepts: "equip" }] },
     { id: "a4", text: "시약포지의 (  )을(를) (  )에 넣고 잘 흔들어 녹인다", slots: [{ accepts: "equip" }, { accepts: "equip" }] },
