@@ -130,7 +130,7 @@ export const densityCatalog: ExperimentCatalog<DensityState> = {
   ],
   missions: [
     {
-      id: "liquids", icon: "🛢️", title: "물과 식용유, 누가 위로 갈까? 둘의 밀도를 구해 봐",
+      id: "liquids", icon: "🛢️", title: "밀도는 어떻게 구하지? 물과 식용유의 밀도를 구해 봐",
       cheer: "🎉 미션 ① 성공! 물과 식용유의 밀도를 다 구했네. 밀도가 더 작은 쪽은 위로 갈까, 아래로 갈까? 이제 미션 ② 철조각 차례야 💪",
       done: { solved: ["water", "oil"] },
       predict: ["oil_water"],

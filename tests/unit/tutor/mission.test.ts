@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { localTutor } from "@/lib/tutor/localTutor";
 import { state } from "./helpers";
 
-const M = "물과 식용유, 누가 위로 갈까? 둘의 밀도를 구해 봐";
+const M = "밀도는 어떻게 구하지? 물과 식용유의 밀도를 구해 봐";
 
 describe("localTutor + 미션", () => {
   it("'뭐부터 해야 해요?'에 지금 미션을 짚고 질문으로 돌려준다", () => {
