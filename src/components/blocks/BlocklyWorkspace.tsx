@@ -18,6 +18,7 @@ import { labTheme } from "./theme";
 import { registerAutoWrap, relayoutWorkspace } from "@/lib/blocks/autoWrap";
 import BlockToolbar, { selectedIn } from "./BlockToolbar";
 import { keepHeadOnTop, lockHeads, pinHeadSoon } from "./pinHead";
+import { ScrollButtons } from "./scrollButtons";
 
 const defined = new Set<string>();
 
@@ -236,11 +237,13 @@ export default function BlocklyWorkspace(props: BlocklyWorkspaceProps) {
     wsRef.current = ws;
     setWsState(ws);
     relayout(ws);
+    const scroller = readOnly ? null : new ScrollButtons(ws);
     if (!readOnly) {
       setupPalette(ws);
       lockHeads(ws);
       keepHeadOnZoom(ws);
       keepHeadOnTop(ws);
+      scroller?.init();
     }
     pinHeadSoon(ws);
     exposeForE2E(ws);
@@ -268,6 +271,7 @@ export default function BlocklyWorkspace(props: BlocklyWorkspaceProps) {
     return () => {
       resize.disconnect();
       if (timer) clearTimeout(timer);
+      scroller?.dispose();
       ws.dispose();
       wsRef.current = null;
       setWsState(null);

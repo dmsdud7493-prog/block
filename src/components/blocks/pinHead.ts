@@ -64,9 +64,11 @@ function scrollRange(ws: Blockly.WorkspaceSvg): { minX: number; minY: number } {
   const box = ws.getBlocksBoundingBox();
   const view = ws.getMetricsManager().getViewMetrics();
   const k = ws.scale;
+  // 스크롤 막대가 화면 가장자리를 덮으므로(태블릿 40px) 그 두께만큼 더 굴려야 끝 블록이 막대 밑에 숨지 않는다 (2026-12-16)
+  const bar = ws.scrollbar ? Blockly.Scrollbar.scrollbarThickness : 0;
   return {
-    minX: Math.min(0, view.width - box.right * k - MARGIN),
-    minY: Math.min(0, view.height - box.bottom * k - MARGIN),
+    minX: Math.min(0, view.width - box.right * k - MARGIN - bar),
+    minY: Math.min(0, view.height - box.bottom * k - MARGIN - bar),
   };
 }
 

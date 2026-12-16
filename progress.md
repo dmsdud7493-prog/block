@@ -90,3 +90,4 @@
 ### 2026-12-16 태블릿 조립판 스크롤 막대
 - 사용자 요청(2번안): 손가락 기기(pointer: coarse)에서 Blockly 스크롤 막대 굵기 40px(기본 25px), 손잡이 #64748b·0.85(theme.ts), 조립판 트랙 보이게(globals.css). 데스크톱은 기본 굵기. 머리 블록 고정(drag:false)은 그대로. e2e scrollbar.spec.ts.
 - 시안만(미적용): 확대·축소 버튼 위에 맨위로·맨아래로 버튼. 가로 막대도 40px라 맨 아래 블록 위에 반투명하게 겹침(Blockly는 가로·세로 굵기가 같음).
+- 같은 날(2): 맨위로·맨아래로 버튼(scrollButtons.ts, 48px = 확대·축소 32px의 1.5배) — Blockly IPositionable(weight 3)로 휴지통·확대·축소 위에 쌓임(숨긴 원래 크기 버튼 자리 40px만큼 내려 + 바로 위). 누르면 블록 묶음 맨 위/맨 아래가 보이게(scrollBoundsIntoView), 키보드 Enter/Space. pinHead scrollRange에 스크롤 막대 두께를 더해 맨 아래 블록이 가로 막대 밑에 숨지 않게. e2e scrollbar.spec 2개.
