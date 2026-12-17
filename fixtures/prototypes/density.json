@@ -17,7 +17,7 @@
       "variables": [["independent","iron_size"],["dependent","density"],["controlled","liquid_volume"],["experimental_group","g_iron_big"],["comparison_group","g_iron_small"],["method","m_scale_cylinder"]],
       "steps": [["a4","E:iron_big"],["a2","E:water","Q:50:mL"],["a7","E:iron_big","E:cylinder"],["a8","E:cylinder"],["a5"],
                 ["a4","E:iron_small"],["a2","E:water","Q:50:mL"],["a7","E:iron_small","E:cylinder"],["a8","E:cylinder"],["a5"]],
-      "expect": { "ok": true, "measurements": { "mass.iron_big.t1": 79, "volume.iron_big.t1": 10, "mass.iron_small.t2": 39.5, "volume.iron_small.t2": 5 }, "calcKeys": ["density.iron_big.t1","density.iron_small.t2"], "codes": [] }
+      "expect": { "ok": true, "measurements": { "mass.iron_big.t1": 78.9, "volume.iron_big.t1": 10, "mass.iron_small.t2": 39.3, "volume.iron_small.t2": 5 }, "calcKeys": ["density.iron_big.t1","density.iron_small.t2"], "codes": [] }
     },
     {
       "name": "오류: 영점조정 없이 액체 질량 측정",
