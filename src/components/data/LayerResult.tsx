@@ -7,11 +7,13 @@
 import type { AnyCatalog } from "@/lib/engine/experiments/types";
 import type { CalcEntry, RunRecord } from "@/components/lab/types";
 import { fixJosa } from "@/lib/engine/format";
+import { calcOfRun } from "@/lib/calcEntries";
 
 interface Layer { id: string; label: string; density: number; shown: string }
 
 /** 물질별 학생이 맞힌 밀도 값 */
-function solved(catalog: AnyCatalog, run: RunRecord, calc: Record<string, CalcEntry>, liquids: string[]): Layer[] {
+function solved(catalog: AnyCatalog, run: RunRecord, all: Record<string, CalcEntry>, liquids: string[]): Layer[] {
+  const calc = calcOfRun(all, run);
   return liquids.flatMap((id) => {
     const req = run.calcRequests.find((r) => r.subject === id && calc[r.key]?.correct);
     const label = catalog.items.find((i) => i.id === id)?.label ?? id;

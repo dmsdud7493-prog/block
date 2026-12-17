@@ -13,7 +13,7 @@ const run = (runNo: number, mass: number, ok = true): RunRecord => ({
   measurements: [m("water.t1", "물의 질량", 100, "g", "water"), m("added.boric_acid.t1", "넣은 붕산의 양", 10, "g", "boric_acid"), m("crystal_mass.t1", "말린 결정의 질량", mass, "g", "crystal")],
   calcRequests: [{ key: "precip.boric_acid.t1", trial: 1, label: "석출되는 붕산의 양(이론값)", unit: "g", subject: "boric_acid", inputs: [] }],
 } as unknown as RunRecord);
-const solved = (runNo: number): Record<string, CalcEntry> => ({ "precip.boric_acid.t1": { key: "precip.boric_acid.t1", runNo, value: "7.3", unit: "g", attempts: 1, correct: true, errorType: null, hint: null } });
+const solved = (runNo: number): Record<string, CalcEntry> => ({ [`precip.boric_acid.t1#${runNo}`]: { key: "precip.boric_acid.t1", runNo, value: "7.3", unit: "g", attempts: 1, correct: true, errorType: null, hint: null } });
 
 describe("compareRuns", () => {
   it("성공한 실행마다 한 줄, 결정 질량은 1번째와의 차이를 보여 준다", () => {

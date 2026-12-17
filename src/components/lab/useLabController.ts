@@ -18,6 +18,7 @@ import { useAutosave } from "./useAutosave";
 import type { LabBackend } from "./backend";
 import { initialLabState, labReducer, latestRun, missingPrediction } from "./state";
 import type { LabState, PredictionRecord, RunRecord } from "./types";
+import { entryFor } from "@/lib/calcEntries";
 
 export function useLabController(catalog: AnyCatalog, backend: LabBackend, hydrate?: Partial<LabState>, simOpts: SimOptions = {}) {
   const [state, dispatch] = useReducer(labReducer, initialLabState(catalog.slug, hydrate));
@@ -84,7 +85,7 @@ export function useLabController(catalog: AnyCatalog, backend: LabBackend, hydra
   }, [backend, state]);
 
   const check = useCallback(async (req: CalcRequest, runNo: number, value: number, unit: string, raw?: string) => {
-    const prev = state.calc[req.key];
+    const prev = entryFor(state.calc, req.key, runNo);
     const res = await backend.check(latestRun(state)?.program ?? state.program, runNo, req.key, value, unit);
     const attempts = (prev?.attempts ?? 0) + 1;
     const data = res.data;

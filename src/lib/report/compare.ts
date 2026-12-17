@@ -4,6 +4,7 @@
  */
 import type { CalcEntry, RunRecord } from "@/components/lab/types";
 import { fmtMeasure, fmtNum } from "@/lib/engine/format";
+import { calcOfRun } from "@/lib/calcEntries";
 
 export interface CompareTable { columns: string[]; rows: string[][]; /** 회차마다 같았던 값(표에서 빼고 한 줄로) — "물의 질량 100 g" */ same: string[] }
 
@@ -12,10 +13,11 @@ const MAIN = /^crystal_mass\./;
 
 interface Cell { col: string; value: string; num: number; main: boolean }
 
-function cellsOf(run: RunRecord, calc: Record<string, CalcEntry>): Cell[] {
+function cellsOf(run: RunRecord, all: Record<string, CalcEntry>): Cell[] {
+  const calc = calcOfRun(all, run);
   const first = Math.min(...run.measurements.map((m) => m.trial), ...run.calcRequests.map((c) => c.trial));
   const measured = run.measurements.filter((m) => m.trial === first).map((m) => ({ col: `${m.label}(${m.unit})`, value: fmtMeasure(m), num: m.value, main: MAIN.test(m.key) }));
-  const solved = run.calcRequests.filter((c) => c.trial === first && calc[c.key]?.correct && calc[c.key].runNo === run.runNo).map((c) => ({ col: `${c.label}(${calc[c.key].unit})`, value: calc[c.key].value, num: Number(calc[c.key].value), main: false }));
+  const solved = run.calcRequests.filter((c) => c.trial === first && calc[c.key]?.correct).map((c) => ({ col: `${c.label}(${calc[c.key].unit})`, value: calc[c.key].value, num: Number(calc[c.key].value), main: false }));
   return [...measured, ...solved];
 }
 

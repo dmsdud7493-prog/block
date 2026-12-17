@@ -74,8 +74,8 @@ describe("transcribe (지침 6.2·5.4)", () => {
       ],
     };
     const calc = {
-      "density.water.t1": { key: "density.water.t1", runNo: 1, value: "1", unit: "g/mL", attempts: 1, correct: true, errorType: null, hint: null },
-      "density.oil.t2": { key: "density.oil.t2", runNo: 1, value: "1.1", unit: "g/mL", attempts: 1, correct: false, errorType: null, hint: null },
+      "density.water.t1#1": { key: "density.water.t1", runNo: 1, value: "1", unit: "g/mL", attempts: 1, correct: true, errorType: null, hint: null },
+      "density.oil.t2#1": { key: "density.oil.t2", runNo: 1, value: "1.1", unit: "g/mL", attempts: 1, correct: false, errorType: null, hint: null },
     };
     const s = { ...state, runs: [run], calc } as unknown as typeof state;
     expect(transcribe(catalog, s).resultsTable).toEqual({

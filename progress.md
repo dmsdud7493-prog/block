@@ -95,3 +95,8 @@
 
 ### 2026-12-17 밀도 영점조정 허점
 - 액체를 붓고 나서 영점조정하면 질량 0.0 g → 밀도 0 입력이 자기 측정값과 맞아 정답 처리되던 허점. 영점조정 때 용기에 있던 액체를 scale.with에 기록하고, 그 액체 질량을 재면 mass_tared_with_liquid 오류("빈 눈금실린더를 먼저 … 영점조정을 한 다음 붓기"). 숫자 대신 순서로 판단해 dryRun과 진단 일치(규칙 7). 튜터 안내 1줄. tests/unit/engine/density-tare.test.ts(6).
+
+### 2026-12-17 계산 기록을 실행별로 (미션 2 버튼 안 뜸)
+- 수업 중: 용해도 미션 ① 끝났는데 "미션 2 하러 가기" 없음. 원인: LabState.calc가 칸 이름(diss.kno3.t1)으로만 이어져 앞 실행의 ✓가 새 실행 표에 잠겨 보였고, 미션 판정은 같은 실행의 모든 칸을 요구 → 두 칸이 다른 실행에 흩어지면 영원히 미완료. 새로고침(toCalc)도 attempt 순으로 덮여 실행이 섞임.
+- 수정: `lib/calcEntries.ts` calcId(key, runNo)=key#runNo, entryFor, calcOfRun. state reducer·hydrate toCalc·missions·resultsDone·controller(prev 시도 횟수)·DataTable·LayerResult·compare·activities·transcribe를 실행 단위로. DB 변경 없음. 테스트 fixture 4개 갱신, 회귀 calcPerRun.test.tsx(5). 단위 822, e2e 108, verify 100.
+- 영향: 새로 실행하면 표 칸이 비어 그 실행 값으로 다시 계산(오차가 실행마다 달라 맞는 동작). 이미 끝낸 미션은 앞 실행 기록이 남아 풀리지 않음.

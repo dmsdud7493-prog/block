@@ -10,6 +10,7 @@ import type { CalcEntry, PredictionRecord, RunRecord, SessionView } from "@/comp
 import type { Program } from "@/lib/engine/types";
 import type { ErrorType } from "@/lib/engine/grader/errorTypes";
 import { ERROR_HINTS } from "@/lib/engine/grader/errorTypes";
+import { calcId } from "@/lib/calcEntries";
 
 
 type RunRow = { run_no: number; ok: boolean; program: Program; diagnostics: RunRecord["diagnostics"]; measurements: RunRecord["measurements"]; calc_requests: RunRecord["calcRequests"]; series: RunRecord["series"]; changed_vars: string[] };
@@ -34,7 +35,7 @@ function keepFrames(slug: string, runs: RunRecord[]): RunRecord[] {
 function toCalc(rows: { key: string; value: number; unit: string; is_correct: boolean; error_type: string | null; attempt: number; runs: { run_no: number } | null }[]): Record<string, CalcEntry> {
   return rows.reduce<Record<string, CalcEntry>>((acc, m) => ({
     ...acc,
-    [m.key]: { key: m.key, runNo: m.runs?.run_no ?? 1, value: String(m.value), unit: m.unit, attempts: m.attempt, correct: m.is_correct, errorType: m.error_type as ErrorType | null, hint: m.error_type ? ERROR_HINTS[m.error_type as ErrorType] : null },
+    [calcId(m.key, m.runs?.run_no ?? 1)]: { key: m.key, runNo: m.runs?.run_no ?? 1, value: String(m.value), unit: m.unit, attempts: m.attempt, correct: m.is_correct, errorType: m.error_type as ErrorType | null, hint: m.error_type ? ERROR_HINTS[m.error_type as ErrorType] : null },
   }), {});
 }
 

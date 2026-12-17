@@ -20,7 +20,7 @@ function stateOf(steps: ReturnType<typeof S>[]): LabState {
   const program = prog("density", steps);
   const r = simulate(program, densityCatalog, src);
   const run = { runNo: 1, ok: r.ok, program, frames: r.frames, measurements: r.measurements, calcRequests: r.calcRequests, series: r.series, diagnostics: [], changedVars: [] } as unknown as RunRecord;
-  const calc = Object.fromEntries(r.calcRequests.map((c) => [c.key, { key: c.key, runNo: 1, value: "1", unit: "g/mL", attempts: 1, correct: true, errorType: null, hint: null }]));
+  const calc = Object.fromEntries(r.calcRequests.map((c) => [`${c.key}#1`, { key: c.key, runNo: 1, value: "1", unit: "g/mL", attempts: 1, correct: true, errorType: null, hint: null }]));
   return { ...initialLabState("density"), program, runs: [run], calc } as LabState;
 }
 
@@ -29,7 +29,7 @@ function statesOf(list: ReturnType<typeof S>[][]): LabState {
   return list.reduce<LabState>((st, steps, i) => {
     const one = stateOf(steps);
     const run = { ...one.runs[0], runNo: i + 1 } as RunRecord;
-    const calc = Object.fromEntries(Object.entries(one.calc).map(([k, v]) => [k, { ...v, runNo: i + 1 }]));
+    const calc = Object.fromEntries(Object.values(one.calc).map((v) => [`${v.key}#${i + 1}`, { ...v, runNo: i + 1 }]));
     return { ...st, program: one.program, runs: [...st.runs, run], calc: { ...st.calc, ...calc } } as LabState;
   }, initialLabState("density") as LabState);
 }
@@ -93,7 +93,7 @@ describe("미션별 보고서(미션을 마친 실행들을 한 장으로)", () 
       const r = simulate(program, densityCatalog, src);
       return { runNo: i + 1, ok: r.ok, program, frames: r.frames, measurements: r.measurements, calcRequests: r.calcRequests, series: r.series, diagnostics: [], changedVars: [] } as unknown as RunRecord;
     });
-    const calc = Object.fromEntries(runs.flatMap((run) => run.calcRequests.map((c) => [c.key, { key: c.key, runNo: run.runNo, value: "1", unit: "g/mL", attempts: 1, correct: true, errorType: null, hint: null }])));
+    const calc = Object.fromEntries(runs.flatMap((run) => run.calcRequests.map((c) => [`${c.key}#${run.runNo}`, { key: c.key, runNo: run.runNo, value: "1", unit: "g/mL", attempts: 1, correct: true, errorType: null, hint: null }])));
     return { ...initialLabState("density"), program: runs[runs.length - 1].program, runs, calc } as LabState;
   }
   const oilThenWater = [S("a6", E("beaker"), E("oil"), Q(50, "mL")), S("a6", E("beaker"), E("water"), Q(50, "mL")), S("a7", E("iron_big"), E("beaker")), S("a7", E("iron_small"), E("beaker"))];

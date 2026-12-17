@@ -3,6 +3,7 @@ import type { AnyCatalog } from "@/lib/engine/experiments/types";
 import type { CalcEntry, InquiryText, LabState, Phase, PredictionRecord, RunRecord } from "./types";
 import type { Diagnostic, Program } from "@/lib/engine/types";
 import { allMissionsDone, missionProgress } from "./missions";
+import { calcId, entryFor } from "@/lib/calcEntries";
 
 export type LabAction =
   | { type: "program"; program: Program; blockly: object; diagnostics: Diagnostic[] }
@@ -70,7 +71,7 @@ export function labReducer(s: LabState, a: LabAction): LabState {
     case "runFail":
       return { ...s, running: false, runError: a.message, phase: "design" };
     case "calc":
-      return { ...s, calc: { ...s.calc, [a.entry.key]: a.entry } };
+      return { ...s, calc: { ...s.calc, [calcId(a.entry.key, a.entry.runNo)]: a.entry } };
     case "after":
       return { ...s, predictions: s.predictions.map((p) => (p.target === a.target ? { ...p, matched: a.matched, rationaleAfter: a.text } : p)) };
     case "inquiry":
@@ -98,7 +99,7 @@ export const noGraph = (catalog: AnyCatalog): boolean => catalog.resultView?.kin
 export function resultsDone(s: LabState, catalog: AnyCatalog): boolean {
   if (!noGraph(catalog)) return s.graphOpened;
   const ok = [...s.runs].reverse().find((r) => r.ok);
-  return Boolean(ok && ok.calcRequests.length > 0 && ok.calcRequests.every((c) => s.calc[c.key]?.correct));
+  return Boolean(ok && ok.calcRequests.length > 0 && ok.calcRequests.every((c) => entryFor(s.calc, c.key, ok.runNo)?.correct));
 }
 
 /**

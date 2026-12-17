@@ -76,7 +76,7 @@ describe("용해도 미션 ③ — 온도에 따른 질산 칼륨의 녹는 양"
     const r1 = record(roomOnly("kno3", "tube_a"), 1);
     const r2 = record(roomOnly("cuso4", "tube_b"), 2);
     const runs = [r1, r2, r3];
-    const calc = Object.fromEntries(Object.values(solveAll(runs)).map((e) => [e.key, e]));
+    const calc = solveAll(runs);
     // 같은 key가 여러 실행에 있으면 마지막 실행 것이 남는다 — 실행마다 key가 다르게 회차를 매긴다
     const p = missionProgress(solubilityCatalog, state(runs, calc));
     expect(p.done).toEqual([true, true, true]);
@@ -88,7 +88,7 @@ describe("용해도 미션 ③ — 온도에 따른 질산 칼륨의 녹는 양"
   it("실온에서만 맞히면 미션 ③은 아직", () => {
     const r1 = record(roomOnly("kno3", "tube_a"), 1);
     const r2 = record(roomOnly("cuso4", "tube_b"), 2);
-    const calc = Object.fromEntries(Object.values(solveAll([r1, r2])).map((e) => [e.key, e]));
+    const calc = solveAll([r1, r2]);
     expect(missionProgress(solubilityCatalog, state([r1, r2], calc)).done).toEqual([true, true, false]);
   });
 });
@@ -134,7 +134,7 @@ describe("( )에 ( )을(를) ( ) 넣는다 — 뜨거운 물·얼음물을 바�
   it("새 블록으로도 미션 ③이 완료되고, 실행 전 예측은 온도 질문이다", () => {
     expect(runTarget(solubilityCatalog, mission3Direct)).toBe("kno3_temp");
     const runs = [record(roomOnly("kno3", "tube_a"), 1), record(roomOnly("cuso4", "tube_b"), 2), record(mission3Direct, 3)];
-    const calc = Object.fromEntries(Object.values(solveAll(runs)).map((e) => [e.key, e]));
+    const calc = solveAll(runs);
     expect(missionProgress(solubilityCatalog, state(runs, calc)).done).toEqual([true, true, true]);
   });
 

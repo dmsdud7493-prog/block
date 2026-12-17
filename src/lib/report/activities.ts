@@ -15,6 +15,7 @@ import { solubilityPoints } from "./solubility";
 import type { ReportContent } from "./template";
 import { stepMark } from "./marks";
 import { subjectLabel } from "@/lib/engine/subjectLabel";
+import { calcOfRun } from "@/lib/calcEntries";
 
 export interface ActivityDef { title: string; subjects: string[] }
 type DataItem = ReportContent["data"][number];
@@ -57,10 +58,11 @@ function groupTrials(c: AnyCatalog, steps: Step[], run: RunRecord | null, defs: 
 
 /** 활동 하나의 측정값·맞힌 계산값 표(행: 회차·물질) */
 function tableOf(c: AnyCatalog, s: LabState, run: RunRecord, trials: number[]): Pick<DataItem, "columns" | "rows"> {
+  const calc = calcOfRun(s.calc, run);
   const inT = (n: number) => trials.includes(n);
   const cells = [
     ...run.measurements.filter((m) => inT(m.trial)).map((m) => ({ trial: m.trial, subject: m.subject, col: `${m.label}(${m.unit})`, value: fmtMeasure(m) })),
-    ...run.calcRequests.filter((r) => inT(r.trial) && s.calc[r.key]?.correct).map((r) => ({ trial: r.trial, subject: r.subject, col: `${r.label}(${s.calc[r.key].unit})`, value: s.calc[r.key].value })),
+    ...run.calcRequests.filter((r) => inT(r.trial) && calc[r.key]?.correct).map((r) => ({ trial: r.trial, subject: r.subject, col: `${r.label}(${calc[r.key].unit})`, value: calc[r.key].value })),
   ];
   if (cells.length === 0) return { columns: [], rows: [] };
   // 칸 순서는 모든 실행에서 처음 나온 순서로 통일 — 표마다 질량·부피 순서가 뒤바뀌지 않게
